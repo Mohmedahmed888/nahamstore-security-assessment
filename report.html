@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NahamStore - Web Application Security Assessment</title>
+<style>
+  :root{
+    --red:#d2232a;
+    --red-dark:#a81b21;
+    --ink:#1a1a1a;
+    --muted:#555;
+    --line:#e2e2e2;
+    --code-bg:#f5f5f5;
+    --box:#fafafa;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#ffffff;color:var(--ink);
+    font-family:"Segoe UI",Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.55;}
+  h1,h2,h3,h4{color:var(--ink);line-height:1.25;margin:0 0 8px;}
+  h2{font-size:18pt;color:var(--red-dark);border-bottom:2px solid var(--red);
+    padding-bottom:6px;margin-top:0;}
+  h3{font-size:13.5pt;color:var(--red-dark);margin-top:22px;}
+  h4{font-size:11.5pt;color:var(--ink);margin-top:16px;}
+  p{margin:0 0 10px;}
+  a{color:var(--red-dark);}
+  code{font-family:"Consolas","DejaVu Sans Mono",monospace;background:var(--code-bg);
+    padding:1px 5px;border-radius:3px;font-size:9.5pt;color:#b3161c;}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-left:3px solid var(--red);
+    padding:10px 12px;border-radius:4px;overflow-x:auto;font-family:"Consolas","DejaVu Sans Mono",monospace;
+    font-size:9pt;line-height:1.5;color:#222;white-space:pre-wrap;word-wrap:break-word;}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:10pt;}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+  th{background:var(--red);color:#fff;font-weight:600;}
+  tr:nth-child(even) td{background:#fbfbfb;}
+  figure{margin:14px 0;page-break-inside:avoid;text-align:center;}
+  figure img{max-width:100%;border:1px solid var(--line);border-radius:4px;}
+  figcaption{font-size:9pt;color:var(--muted);margin-top:5px;font-style:italic;}
+  .section{padding:0 0 10px;page-break-before:always;}
+  .box{background:var(--box);border:1px solid var(--line);border-radius:5px;padding:12px 16px;margin:12px 0;}
+  .note{border-left:3px solid var(--red);background:#fff6f6;padding:10px 14px;margin:12px 0;border-radius:4px;}
+  .tag{display:inline-block;background:var(--red);color:#fff;font-size:8.5pt;
+    padding:2px 9px;border-radius:10px;letter-spacing:.3px;}
+  ul,ol{margin:0 0 10px;padding-left:22px;}
+  li{margin-bottom:4px;}
+
+  /* ---------- COVER ---------- */
+  .cover{height:960px;position:relative;text-align:center;page-break-after:always;}
+  .cover .logo{margin-top:40px;}
+  .cover .logo img{width:230px;}
+  .cover .title{margin-top:150px;}
+  .cover .title .kicker{color:var(--red);letter-spacing:3px;font-size:12pt;font-weight:600;text-transform:uppercase;}
+  .cover .title h1{font-size:30pt;margin:14px 40px;color:var(--ink);}
+  .cover .title .sub{font-size:14pt;color:var(--muted);}
+  .cover .rule{width:120px;height:4px;background:var(--red);margin:26px auto;}
+  .cover .meta{margin:40px auto 0;width:70%;border:1px solid var(--line);border-radius:6px;}
+  .cover .meta table{margin:0;font-size:10.5pt;}
+  .cover .meta td{border:none;border-bottom:1px solid var(--line);padding:9px 16px;}
+  .cover .meta td:first-child{font-weight:600;color:var(--red-dark);width:38%;}
+  .cover .foot{position:absolute;bottom:20px;left:0;right:0;color:var(--muted);font-size:9.5pt;}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER PAGE ============ -->
+<div class="cover">
+  <div class="logo"><img src="img/logo.png" alt="ECU"></div>
+  <div class="title">
+    <div class="kicker">Software Security &mdash; Course Project</div>
+    <h1>Web Application Security Assessment</h1>
+    <div class="sub">NahamStore &middot; TryHackMe</div>
+  </div>
+  <div class="rule"></div>
+  <div class="meta">
+    <table>
+      <tr><td>Course</td><td>Software Security</td></tr>
+      <tr><td>Target Application</td><td>NahamStore (nahamstore.thm)</td></tr>
+      <tr><td>Platform</td><td>TryHackMe &mdash; https://tryhackme.com/room/nahamstore</td></tr>
+      <tr><td>Group Members</td><td>Mohamed Ahmed El-Matarawy (692300142)<br>Rana Ibrahim (692300133)<br>Hanin Tarek (692300076)</td></tr>
+      <tr><td>Group</td><td>A</td></tr>
+      <tr><td>Instructor</td><td>Dr. Ahmed Shawky</td></tr>
+      <tr><td>Teaching Assistant</td><td>Eng. Eman Elnowehy</td></tr>
+      <tr><td>Date</td><td>December 2026</td></tr>
+    </table>
+  </div>
+  <div class="foot">Egyptian Chinese University &mdash; Faculty of Computer Science</div>
+</div>
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<div class="section">
+  <h2>Table of Contents</h2>
+  <table>
+    <tr><th style="width:60px">Section</th><th>Title</th></tr>
+    <tr><td>1</td><td>Introduction</td></tr>
+    <tr><td>2</td><td>Methodology (tools &amp; lab setup)</td></tr>
+    <tr><td>3</td><td>Task 3 &mdash; Reconnaissance</td></tr>
+    <tr><td>4</td><td>Task 4 &mdash; Cross-Site Scripting (XSS)</td></tr>
+    <tr><td>5</td><td>Task 7 &mdash; Insecure Direct Object Reference (IDOR)</td></tr>
+    <tr><td>6</td><td>Task 12 &mdash; SQL Injection (SQLi)</td></tr>
+    <tr><td>7</td><td>Extra Finding &mdash; Task 8: Local File Inclusion (LFI)</td></tr>
+    <tr><td>8</td><td>Conclusion</td></tr>
+  </table>
+</div>
+
+<!-- ============ 1. INTRODUCTION ============ -->
+<div class="section">
+  <h2>1. Introduction</h2>
+  <p>NahamStore is a deliberately vulnerable e-commerce web application hosted on the TryHackMe
+  platform. It simulates an online merchandise store and was built to teach practical web
+  application penetration testing, covering the most common vulnerability classes found in real
+  bug-bounty and security-assessment work.</p>
+
+  <p>The objective of this assessment is to perform a structured, black-box security review of the
+  application and to identify, exploit, and document a selected set of vulnerabilities. For each
+  issue we describe what it is, how it was discovered, how it can be exploited, its potential
+  business impact, and the recommended remediation &mdash; demonstrating an understanding of the
+  underlying mechanisms rather than merely capturing flags.</p>
+
+  <p>In line with the project scope, this report covers the following tasks:</p>
+  <table>
+    <tr><th>#</th><th>Task</th><th>Area</th></tr>
+    <tr><td>1</td><td>NahamStore</td><td>Introduction to the target</td></tr>
+    <tr><td>2</td><td>Setup</td><td>Lab connection &amp; host configuration</td></tr>
+    <tr><td>3</td><td>Recon</td><td>Subdomain enumeration &amp; content discovery</td></tr>
+    <tr><td>4</td><td>XSS</td><td>Cross-Site Scripting</td></tr>
+    <tr><td>7</td><td>IDOR</td><td>Insecure Direct Object Reference</td></tr>
+    <tr><td>12</td><td>SQL Injection</td><td>Database injection</td></tr>
+    <tr><td>8</td><td>LFI</td><td>Local File Inclusion <span class="tag">extra</span></td></tr>
+  </table>
+  <p class="note"><strong>Note:</strong> All testing was performed exclusively against the authorised
+  TryHackMe lab environment. No systems outside the provided scope were touched.</p>
+</div>
+
+<!-- ============ 2. METHODOLOGY ============ -->
+<div class="section">
+  <h2>2. Methodology</h2>
+  <p>The assessment followed a standard web-application penetration-testing workflow: establish an
+  authenticated network path to the target, map the attack surface through reconnaissance, then
+  identify and exploit vulnerabilities class by class. Testing was black-box &mdash; no source code or
+  credentials were provided in advance.</p>
+
+  <h3>2.1 Tools Used</h3>
+  <table>
+    <tr><th>Tool</th><th>Purpose</th></tr>
+    <tr><td>OpenVPN</td><td>Connecting the attacker machine (Kali) to the TryHackMe network</td></tr>
+    <tr><td>ffuf</td><td>Virtual-host (subdomain) fuzzing and directory/parameter fuzzing</td></tr>
+    <tr><td>Sublist3r</td><td>Passive subdomain enumeration from public sources</td></tr>
+    <tr><td>Nmap</td><td>Port scanning and service/version detection</td></tr>
+    <tr><td>dirsearch</td><td>Content and endpoint discovery (incl. recursive)</td></tr>
+    <tr><td>Arjun</td><td>Hidden HTTP parameter discovery</td></tr>
+    <tr><td>Burp Suite</td><td>Intercepting proxy for request inspection and tampering</td></tr>
+    <tr><td>sqlmap</td><td>Automated SQL-injection detection and exploitation</td></tr>
+    <tr><td>Firefox</td><td>Manual browsing, source inspection, and payload testing</td></tr>
+  </table>
+
+  <h3>2.2 Lab Setup (Tasks 1 &amp; 2)</h3>
+  <p>Task 1 required deploying the target lab machine; once an IP address was assigned, the setup
+  step was complete.</p>
+  <figure><img src="img/task12_complete.png"><figcaption>Figure 2.1 &mdash; The lab machine deployed and the setup task marked complete on TryHackMe.</figcaption></figure>
+
+  <p>The attacker machine was then connected to the TryHackMe network using the OpenVPN
+  configuration file:</p>
+  <pre>sudo openvpn /root/Downloads/eu-central-1-mohamedahmedelm88-regular-tcp.ovpn</pre>
+  <p>A successful connection is confirmed by the <code>Initialization Sequence Completed</code>
+  message and an active <code>tun0</code> interface. The TryHackMe access panel also reports the
+  connection status as <em>Connected</em>.</p>
+  <figure><img src="img/vpn_log.png"><figcaption>Figure 2.2 &mdash; The OpenVPN client negotiating the tunnel and bringing up the tun0 interface.</figcaption></figure>
+  <figure><img src="img/vpn_connected.png"><figcaption>Figure 2.3 &mdash; VPN connection established (Connected, internal IP assigned).</figcaption></figure>
+
+  <p>As instructed by the room, the target IP address and its subdomains were mapped in
+  <code>/etc/hosts</code>, substituting the <code>.thm</code> suffix for <code>.com</code>:</p>
+  <pre>10.113.148.83   nahamstore.thm www.nahamstore.thm shop.nahamstore.thm \
+                marketing.nahamstore.thm stock.nahamstore.thm \
+                nahamstore-2020.nahamstore.thm nahamstore-2020-dev.nahamstore.thm</pre>
+  <p>Connectivity to the target was verified with <code>ping</code>:</p>
+  <figure><img src="img/ping.png"><figcaption>Figure 2.4 &mdash; Target host reachable over the VPN tunnel.</figcaption></figure>
+  <figure><img src="img/home.png"><figcaption>Figure 2.5 &mdash; The NahamStore application loading successfully in the browser.</figcaption></figure>
+</div>
+
+<!-- ============ 3. TASK 3 - RECON ============ -->
+<div class="section">
+  <h2>3. Technical Findings &mdash; Task 3: Reconnaissance</h2>
+
+  <h3>3.1 Vulnerability Description</h3>
+  <p>Reconnaissance is the process of mapping the full attack surface of the target before
+  attempting exploitation. In NahamStore, weak asset separation means that sensitive functionality
+  is exposed across several subdomains. The key finding in this phase was an <strong>exposed internal
+  customer API</strong> on a development subdomain that returns personal data (including Social
+  Security Numbers) for any customer ID &mdash; with no authentication or authorisation. This is both a
+  reconnaissance finding and an early example of an <strong>Insecure Direct Object Reference (IDOR)</strong>.</p>
+
+  <h3>3.2 Steps, Commands &amp; Tools</h3>
+
+  <h4>Step 1 &mdash; Subdomain Enumeration (Active: virtual-host fuzzing)</h4>
+  <p>Because the lab subdomains are served as name-based virtual hosts, they are discovered by
+  fuzzing the <code>Host</code> HTTP header rather than through public DNS. Responses for
+  non-existent hosts shared a constant <em>word count</em> of 125, so that value was filtered out
+  with <code>-fw</code> (filtering by size failed because the default page size varied):</p>
+  <pre>ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt \
+     -u http://nahamstore.thm -H "Host: FUZZ.nahamstore.thm" -fw 125</pre>
+  <figure><img src="img/ffuf_subs.png"><figcaption>Figure 3.1 &mdash; Active vhost fuzzing reveals the subdomains: www, shop, marketing, stock.</figcaption></figure>
+
+  <h4>Step 2 &mdash; Subdomain Enumeration (Passive)</h4>
+  <p>Passive enumeration was also run to cross-check the results against publicly known records:</p>
+  <pre>sublist3r -d nahamstore.com -o subdomains.txt</pre>
+  <figure><img src="img/sublist3r.png"><figcaption>Figure 3.2 &mdash; Passive enumeration surfaces an additional host: nahamstore-2020.</figcaption></figure>
+  <div class="box">
+    <strong>Active vs. Passive &mdash; why both matter.</strong> The two techniques returned
+    different results. Active vhost fuzzing found <code>marketing</code> and <code>stock</code>
+    (lab-only virtual hosts that do not exist on the public internet), while passive enumeration
+    found <code>nahamstore-2020</code> (a real public record not present in the fuzzing wordlist).
+    Neither technique alone gives full coverage &mdash; a thorough assessment requires combining them.
+  </div>
+
+  <h4>Step 3 &mdash; Subdomain Mutation (finding the dev host)</h4>
+  <p>Knowing a <code>nahamstore-2020</code> host existed, common environment suffixes were fuzzed
+  against it to discover related hosts such as development or staging environments:</p>
+  <pre>printf 'dev\nstaging\ntest\nuat\nprod\napi\nadmin\n' > envs.txt
+ffuf -w envs.txt -u http://nahamstore.thm -H "Host: nahamstore-2020-FUZZ.nahamstore.thm" -fw 125</pre>
+  <figure><img src="img/ffuf_dev.png"><figcaption>Figure 3.3 &mdash; Mutation fuzzing discovers the development host nahamstore-2020-dev.</figcaption></figure>
+
+  <h4>Step 4 &mdash; Port &amp; Service Scan</h4>
+  <pre>nmap -Pn -A nahamstore.thm -T4</pre>
+  <figure><img src="img/nmap.png"><figcaption>Figure 3.4 &mdash; Nmap identifies SSH (22), HTTP (80) and an additional HTTP service on port 8000.</figcaption></figure>
+
+  <h4>Step 5 &mdash; Content Discovery</h4>
+  <p>Directory brute-forcing was performed on the main domain and, recursively, on the development
+  subdomain:</p>
+  <pre>dirsearch -u http://nahamstore.thm
+dirsearch -u http://nahamstore-2020-dev.nahamstore.thm -r</pre>
+  <figure><img src="img/dirsearch_main.png"><figcaption>Figure 3.5 &mdash; Content discovery on the main domain (/staff, /uploads, /login, etc.).</figcaption></figure>
+  <figure><img src="img/dirsearch_dev.png"><figcaption>Figure 3.6 &mdash; Recursive discovery on the dev host chains /api/ &rarr; /api/customers/.</figcaption></figure>
+
+  <h4>Step 6 &mdash; Mapping the Application Surface</h4>
+  <p>Browsing the discovered hosts revealed several functional areas worth noting for later tasks:
+  the marketing campaigns page, a staff-only timesheet uploader, and a public stock API.</p>
+  <figure><img src="img/recon_marketing.png"><figcaption>Figure 3.7 &mdash; The marketing subdomain exposes a campaign-management page.</figcaption></figure>
+  <figure><img src="img/recon_staff.png"><figcaption>Figure 3.8 &mdash; A "Staff Members Only" timesheet-upload page discovered at /staff.</figcaption></figure>
+  <figure><img src="img/recon_stock_items.png"><figcaption>Figure 3.9 &mdash; The stock subdomain's JSON API lists products and per-item endpoints.</figcaption></figure>
+
+  <h4>Step 7 &mdash; Exploiting the Exposed Customer API (IDOR)</h4>
+  <p>Content discovery on the dev host exposed <code>/api/customers/</code>, which required a
+  <code>customer_id</code> parameter. Supplying sequential values returned the full personal record
+  of each customer, confirming a missing authorisation check:</p>
+  <pre>http://nahamstore-2020-dev.nahamstore.thm/api/customers/?customer_id=1
+http://nahamstore-2020-dev.nahamstore.thm/api/customers/?customer_id=2
+http://nahamstore-2020-dev.nahamstore.thm/api/customers/?customer_id=3</pre>
+  <figure><img src="img/recon_api_server.png"><figcaption>Figure 3.10 &mdash; The dev host's /api/ root, before enumerating the customers endpoint.</figcaption></figure>
+  <figure><img src="img/recon_api_required.png"><figcaption>Figure 3.11 &mdash; The /api/customers/ endpoint requires a <code>customer_id</code> parameter.</figcaption></figure>
+  <figure><img src="img/cust1.png"><figcaption>Figure 3.12 &mdash; customer_id=1 returns Rita Miles' full record (email, phone, SSN).</figcaption></figure>
+  <figure><img src="img/cust2.png"><figcaption>Figure 3.13 &mdash; customer_id=2 returns the target record: Jimmy Jones, SSN 521-61-6392.</figcaption></figure>
+  <figure><img src="img/cust3.png"><figcaption>Figure 3.14 &mdash; customer_id=3 returns Charles Cook &mdash; confirming the data is enumerable for any ID.</figcaption></figure>
+
+  <h3>3.3 Result</h3>
+  <p>By enumerating the exposed API, the requested value was retrieved and accepted by the platform:</p>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Jimmy Jones SSN</td><td>521-61-6392</td></tr>
+  </table>
+  <figure><img src="img/correct.png"><figcaption>Figure 3.15 &mdash; The answer is validated as correct on TryHackMe.</figcaption></figure>
+
+  <h3>3.4 Security Impact</h3>
+  <p>The exposed customer API leaks highly sensitive Personally Identifiable Information (PII) &mdash;
+  full names, email addresses, phone numbers and Social Security Numbers &mdash; for every customer in
+  the database, to any unauthenticated visitor. Because records are addressed by a simple sequential
+  <code>customer_id</code>, an attacker can trivially script the enumeration of the entire customer
+  base. This exposure enables identity theft, targeted phishing and fraud, and would constitute a
+  serious breach of data-protection regulations (e.g. GDPR). The presence of a forgotten
+  development subdomain further shows how poor asset management expands the attack surface.</p>
+
+  <h3>3.5 Recommended Mitigation</h3>
+  <ul>
+    <li><strong>Enforce authentication and authorisation</strong> on every API endpoint; verify that
+    the requesting user is permitted to access the requested record.</li>
+    <li><strong>Avoid direct object references</strong> &mdash; use unpredictable identifiers (UUIDs) and
+    server-side access-control checks instead of sequential IDs.</li>
+    <li><strong>Remove development and staging hosts from production networks</strong>, or restrict
+    them to an internal VPN / IP allow-list.</li>
+    <li><strong>Minimise data exposure</strong> &mdash; APIs should never return sensitive fields such as
+    SSNs unless strictly required, and should apply rate limiting to hinder bulk enumeration.</li>
+    <li><strong>Maintain an asset inventory</strong> so that forgotten subdomains are tracked and
+    decommissioned.</li>
+  </ul>
+</div>
+
+<!-- ============ 4. TASK 4 - XSS ============ -->
+<div class="section">
+  <h2>4. Technical Findings &mdash; Task 4: Cross-Site Scripting (XSS)</h2>
+
+  <h3>4.1 Vulnerability Description</h3>
+  <p>Cross-Site Scripting (XSS) occurs when an application includes untrusted user input
+  in a page without proper encoding, allowing an attacker to execute arbitrary JavaScript
+  in the victim's browser. NahamStore contains multiple XSS flaws spread across different
+  pages and injection contexts (HTML body, HTML attribute, the <code>&lt;title&gt;</code>
+  tag, a JavaScript string, and an HTTP header). Each context requires a different
+  break-out technique, which is the core skill this task demonstrates.</p>
+
+  <h3>4.2 Steps, Payloads &amp; Screenshots</h3>
+  <p>The eight sub-tasks are documented below in the order they appear on the platform, each
+  with its injection context, payload and supporting screenshot.</p>
+
+  <h4>Q1 &mdash; A vulnerable endpoint (reflected XSS via <code>error</code>)</h4>
+  <p>The marketing subdomain reflects the <code>error</code> query parameter directly into the
+  HTML body. First a normal value shows the reflection point, then a script payload is injected
+  and executes immediately:</p>
+  <pre>http://marketing.nahamstore.thm/?error=&lt;script&gt;alert('XSS')&lt;/script&gt;</pre>
+  <figure><img src="img/xss_error_reflect.png"><figcaption>Figure 4.1 &mdash; A benign <code>error</code> value ("Campaign Not Found") is reflected unencoded into the page.</figcaption></figure>
+  <figure><img src="img/xss_q1_payload.png"><figcaption>Figure 4.2 &mdash; The script payload is appended to the <code>error</code> parameter in the URL.</figcaption></figure>
+  <figure><img src="img/xss_error_alert.png"><figcaption>Figure 4.3 &mdash; The injected script executes &mdash; reflected XSS confirmed.</figcaption></figure>
+  <figure><img src="img/xss_q1_correct.png"><figcaption>Figure 4.4 &mdash; The vulnerable URL is accepted as correct on TryHackMe.</figcaption></figure>
+
+  <h4>Q2 &mdash; HTTP header for Stored XSS: <code>User-Agent</code></h4>
+  <p>During checkout the application stores and later renders the <code>User-Agent</code>
+  request header without sanitisation. Sending a crafted header (e.g. with Burp Suite) yields
+  stored XSS that fires when the order is viewed:</p>
+  <pre>User-Agent: &lt;script&gt;alert('XSS')&lt;/script&gt;</pre>
+  <figure><img src="img/xss_q2_correct.png"><figcaption>Figure 4.5 &mdash; User-Agent is accepted as correct on TryHackMe. <strong>(Answer: User-Agent)</strong></figcaption></figure>
+
+  <h4>Q3 &mdash; HTML tag to escape on the product page: <code>title</code></h4>
+  <p>On the product page the <code>name</code> parameter is reflected inside the
+  <code>&lt;title&gt;</code> element, so the attacker must close that tag first. A marker was
+  used to prove the reflection point:</p>
+  <pre>view-source: ... &lt;title&gt;NahamStore - ZZMARKER&lt;/title&gt;
+http://nahamstore.thm/product?id=1&amp;name=&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;</pre>
+  <figure><img src="img/xss_title.png"><figcaption>Figure 4.6 &mdash; The <code>name</code> value (marker) is reflected inside the &lt;title&gt; tag.</figcaption></figure>
+  <figure><img src="img/xss_q3_correct.png"><figcaption>Figure 4.7 &mdash; title is accepted as correct on TryHackMe. <strong>(Answer: title)</strong></figcaption></figure>
+
+  <h4>Q4 &mdash; JavaScript variable to escape: <code>search</code></h4>
+  <p>The search-results page assigns the query into a JavaScript string variable named
+  <code>search</code>. Closing the string injects executable code &mdash; a JavaScript-context
+  injection rather than an HTML one:</p>
+  <pre>var search = 'ZZMARKER';          // the q value lands inside this JS string
+http://nahamstore.thm/search?q=';alert(1);//
+// resulting line:  var search = '';alert(1);//';</pre>
+  <figure><img src="img/xss_search_var.png"><figcaption>Figure 4.8 &mdash; The query (marker) is reflected into the JavaScript variable <code>search</code>.</figcaption></figure>
+  <figure><img src="img/xss_q4_injected.png"><figcaption>Figure 4.9 &mdash; After injection the source reads <code>var search = '';alert(1);//';</code> &mdash; the string is broken.</figcaption></figure>
+  <figure><img src="img/xss_search_alert.png"><figcaption>Figure 4.10 &mdash; The payload executes in the JavaScript context.</figcaption></figure>
+  <figure><img src="img/xss_q4_correct.png"><figcaption>Figure 4.11 &mdash; <code>search</code> is accepted as correct on TryHackMe. <strong>(Answer: search)</strong></figcaption></figure>
+
+  <h4>Q5 &mdash; Hidden parameter on the home page: <code>q</code></h4>
+  <p>The hidden home-page parameter was discovered with the <code>arjun</code> parameter-fuzzing
+  tool and confirmed by inspecting the reflected value in the search input:</p>
+  <pre>arjun -u http://nahamstore.thm/        # discovers the q parameter</pre>
+  <figure><img src="img/xss_arjun.png"><figcaption>Figure 4.12 &mdash; Arjun discovers the hidden <code>q</code> parameter.</figcaption></figure>
+  <figure><img src="img/xss_q_value.png"><figcaption>Figure 4.13 &mdash; The <code>q</code> value (marker) is reflected into the search input attribute.</figcaption></figure>
+  <figure><img src="img/xss_q5_correct.png"><figcaption>Figure 4.14 &mdash; <code>q</code> is accepted as correct on TryHackMe. <strong>(Answer: q)</strong></figcaption></figure>
+
+  <h4>Q6 &mdash; HTML tag to escape on the returns page: <code>textarea</code></h4>
+  <p>The returns page reflects user input inside a <code>&lt;textarea&gt;</code> element, so the
+  attacker must close that tag before the script will run:</p>
+  <pre>&lt;/textarea&gt;&lt;script&gt;alert(1)&lt;/script&gt;</pre>
+  <figure><img src="img/xss_q6_correct.png"><figcaption>Figure 4.15 &mdash; textarea is accepted as correct on TryHackMe. <strong>(Answer: textarea)</strong></figcaption></figure>
+
+  <h4>Q7 &mdash; H1 value of the URL-reflecting page: <code>Page Not Found</code></h4>
+  <p>Requesting a non-existent path makes the application reflect the requested URL into the
+  <code>&lt;h1&gt;</code> of its error page, which is titled "Page Not Found" and is exploitable:</p>
+  <pre>http://nahamstore.thm/&lt;script&gt;alert(1)&lt;/script&gt;</pre>
+  <figure><img src="img/xss_q7_notfound.png"><figcaption>Figure 4.16 &mdash; The error page's <code>&lt;h1&gt;</code> reads "Page Not Found" and reflects the requested path below it.</figcaption></figure>
+  <figure><img src="img/xss_404_alert.png"><figcaption>Figure 4.17 &mdash; A path-based payload executes on the 404 page.</figcaption></figure>
+  <figure><img src="img/xss_q7_correct.png"><figcaption>Figure 4.18 &mdash; "Page Not Found" is accepted as correct on TryHackMe. <strong>(Answer: Page Not Found)</strong></figcaption></figure>
+
+  <h4>Q8 &mdash; Other hidden parameter: <code>discount</code></h4>
+  <p>The product page form contains a hidden <code>discount</code> field. Inspecting the form
+  source confirms it, and it is reflected &mdash; introducing a further XSS vector:</p>
+  <pre>http://nahamstore.thm/product?add_to_basket=1&amp;discount=&lt;payload&gt;</pre>
+  <figure><img src="img/xss_q8_product.png"><figcaption>Figure 4.19 &mdash; The product page with the "Discount Code" field used to reach the hidden parameter.</figcaption></figure>
+  <figure><img src="img/xss_discount.png"><figcaption>Figure 4.20 &mdash; The hidden <code>discount</code> parameter in the product form source.</figcaption></figure>
+  <figure><img src="img/xss_q8_correct.png"><figcaption>Figure 4.21 &mdash; discount is accepted as correct on TryHackMe. <strong>(Answer: discount)</strong></figcaption></figure>
+
+  <h3>4.3 Results</h3>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Vulnerable endpoint URL</td><td>http://marketing.nahamstore.thm/?error=&lt;script&gt;alert(1)&lt;/script&gt;</td></tr>
+    <tr><td>Header for Stored XSS</td><td>User-Agent</td></tr>
+    <tr><td>HTML tag to escape (product page)</td><td>title</td></tr>
+    <tr><td>JavaScript variable to escape</td><td>search</td></tr>
+    <tr><td>Hidden parameter on home page</td><td>q</td></tr>
+    <tr><td>HTML tag to escape (returns page)</td><td>textarea</td></tr>
+    <tr><td>H1 value of the XSS page</td><td>Page Not Found</td></tr>
+    <tr><td>Other hidden parameter</td><td>discount</td></tr>
+  </table>
+
+  <h3>4.4 Security Impact</h3>
+  <p>XSS allows an attacker to run JavaScript in the context of a victim's authenticated
+  session. On an e-commerce platform this enables session-cookie theft and account takeover,
+  theft of payment or personal data entered on the page, defacement, keylogging of entered
+  credentials, and redirection to phishing sites. The stored variant (via the
+  <code>User-Agent</code> header) is especially severe because it can target staff who review
+  orders, potentially compromising privileged accounts without any interaction from the victim
+  beyond opening the affected page.</p>
+
+  <h3>4.5 Recommended Mitigation</h3>
+  <ul>
+    <li><strong>Context-aware output encoding</strong> &mdash; HTML-encode for HTML body,
+    attribute-encode for attributes, and JavaScript-encode (or avoid placing user data in
+    scripts) for JS contexts.</li>
+    <li><strong>Validate and sanitise all input</strong>, including HTTP headers such as
+    <code>User-Agent</code>, and treat every request value as untrusted.</li>
+    <li><strong>Deploy a Content-Security-Policy (CSP)</strong> to block inline scripts and
+    restrict script sources as a strong defence-in-depth layer.</li>
+    <li><strong>Set the <code>HttpOnly</code> flag</strong> on session cookies so that stolen
+    cookies cannot be read by injected JavaScript.</li>
+    <li>Prefer well-maintained frameworks that auto-escape output by default.</li>
+  </ul>
+
+  <div class="box"><strong>Note &mdash; lead for Task 12 (SQLi):</strong> While fuzzing the
+  product page's <code>id</code> parameter, a database error (<code>Unknown column '...' in
+  'where clause'</code>) was returned, indicating the parameter is passed unsanitised into a SQL
+  query. This confirms a SQL-injection entry point that is examined in the SQL Injection task.
+  <figure style="margin-top:10px"><img src="img/sqli_hint.png"><figcaption>Figure 4.22 &mdash; A SQL error leaked from the product <code>id</code> parameter during testing.</figcaption></figure>
+  </div>
+</div>
+
+<!-- ============ 5. TASK 7 - IDOR ============ -->
+<div class="section">
+  <h2>5. Technical Findings &mdash; Task 7: Insecure Direct Object Reference (IDOR)</h2>
+
+  <h3>5.1 Vulnerability Description</h3>
+  <p>An Insecure Direct Object Reference occurs when an application exposes a reference to an
+  internal object (such as a database record ID) and relies on that value without verifying that
+  the current user is authorised to access it. By changing the identifier, an attacker can read
+  or modify other users' data. NahamStore contains two IDOR flaws: one exposes any user's postal
+  address, and the other exposes any user's order details.</p>
+
+  <h3>5.2 Steps, Requests &amp; Screenshots</h3>
+
+  <h4>(a) Address IDOR &mdash; <code>address_id</code> at checkout</h4>
+  <p>After registering an account and adding our own address, proceeding to the basket sends a
+  POST request to <code>/basket</code> containing an <code>address_id</code> parameter. This value
+  is not checked against the logged-in user, so changing it in Burp Repeater renders another
+  user's address:</p>
+  <pre>POST /basket          address_id=5   &rarr; our own address
+POST /basket          address_id=3   &rarr; another user's address</pre>
+  <figure><img src="img/idor_addrbook.png"><figcaption>Figure 5.1 &mdash; Our own address is created in the account address book (becomes address_id=5).</figcaption></figure>
+  <figure><img src="img/idor_order5.png"><figcaption>Figure 5.2 &mdash; At checkout, selecting the saved address ("Mr mohamed") is what triggers the <code>/basket</code> request carrying <code>address_id</code>.</figcaption></figure>
+  <figure><img src="img/idor_addr_intercept.png"><figcaption>Figure 5.3 &mdash; The <code>/basket</code> request carries the <code>address_id</code> parameter (here <code>address_id=5</code>).</figcaption></figure>
+  <figure><img src="img/idor_addr_ny.png"><figcaption>Figure 5.4 &mdash; Baseline: <code>address_id=5</code> in Repeater returns our own address (Mr mohamed).</figcaption></figure>
+  <figure><img src="img/idor_addr_leak_raw.png"><figcaption>Figure 5.5 &mdash; Changing to <code>address_id=3</code> in Repeater leaks another user's address: Mr Jimmy Jones, 160 Broadway, New York, 10038.</figcaption></figure>
+  <figure><img src="img/idor_basket_rendered.png"><figcaption>Figure 5.6 &mdash; The same leaked address rendered on the checkout page.</figcaption></figure>
+  <figure><img src="img/idor_addr_correct.png"><figcaption>Figure 5.7 &mdash; "160 Broadway" is accepted as correct on TryHackMe (both IDOR answers shown). <strong>(Answer: 160 Broadway)</strong></figcaption></figure>
+
+  <h4>(b) Order IDOR &mdash; <code>id</code> + <code>user_id</code> in the PDF receipt</h4>
+  <p>After placing a real order, the order page offers a "PDF Receipt" that posts to
+  <code>/pdf-generator</code> with <code>what=order&amp;id=5</code>. Changing <code>id</code> to 3
+  initially returns "Order does not belong to this user_id" &mdash; but the ownership check trusts
+  a client-supplied <code>user_id</code>. Adding <code>user_id=3</code> defeats the check and
+  returns another user's full order receipt:</p>
+  <pre>POST /pdf-generator   what=order&amp;id=3               &rarr; "Order does not belong to this user_id"
+POST /pdf-generator   what=order&amp;id=3&amp;user_id=3      &rarr; order #3 receipt disclosed</pre>
+  <figure><img src="img/idor_notbelong.png"><figcaption>Figure 5.8 &mdash; Changing the <code>id</code> alone is rejected by a <code>user_id</code> check.</figcaption></figure>
+  <figure><img src="img/idor_bypass.png"><figcaption>Figure 5.9 &mdash; Supplying <code>user_id=3</code> alongside <code>id=3</code> bypasses the check.</figcaption></figure>
+  <figure><img src="img/idor_order3.png"><figcaption>Figure 5.10 &mdash; Order #3 receipt is disclosed, including Order Date 22/02/2021 11:42:13.</figcaption></figure>
+  <figure><img src="img/idor_correct.png"><figcaption>Figure 5.11 &mdash; The order date/time is accepted as correct. <strong>(Answer: 22/02/2021 11:42:13)</strong></figcaption></figure>
+
+  <h3>5.3 Results</h3>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>First line of the New York user's address</td><td>160 Broadway</td></tr>
+    <tr><td>Date and time of order ID 3</td><td>22/02/2021 11:42:13</td></tr>
+  </table>
+
+  <h3>5.4 Security Impact</h3>
+  <p>These flaws allow any authenticated attacker to enumerate and harvest every customer's
+  postal address and complete order history simply by iterating numeric IDs. Combined with the
+  customer API found during reconnaissance, an attacker could compile a full profile (name,
+  address, phone, SSN, purchase history) of the entire customer base &mdash; a severe privacy breach
+  enabling fraud, stalking and identity theft.</p>
+
+  <h3>5.5 Recommended Mitigation</h3>
+  <ul>
+    <li><strong>Enforce server-side authorisation</strong> on every object access &mdash; derive the
+    user identity from the session, never from a client-supplied <code>user_id</code>.</li>
+    <li><strong>Never trust client-provided ownership parameters</strong>; the
+    <code>user_id</code> bypass shows why a check must use the session, not request data.</li>
+    <li>Use unpredictable, non-sequential identifiers (UUIDs) to make enumeration impractical.</li>
+    <li>Log and rate-limit access to per-record endpoints to detect enumeration attempts.</li>
+  </ul>
+</div>
+
+<!-- ============ 6. TASK 12 - SQLI ============ -->
+<div class="section">
+  <h2>6. Technical Findings &mdash; Task 12: SQL Injection (SQLi)</h2>
+
+  <h3>6.1 Vulnerability Description</h3>
+  <p>SQL Injection occurs when user input is concatenated into a SQL query without
+  parameterisation, letting an attacker alter the query and read or modify arbitrary database
+  data. NahamStore contains two injectable entry points: an <strong>in-band</strong> injection on
+  the product page that returns data directly, and a <strong>blind</strong> injection on the
+  returns page where no data is reflected and results must be inferred.</p>
+
+  <h3>6.2 Steps, Payloads &amp; Screenshots</h3>
+
+  <h4>(a) In-band SQLi &mdash; product <code>id</code> parameter (<code>sqli_one</code>)</h4>
+  <p>Appending a single quote to the product <code>id</code> triggers a MySQL syntax error,
+  confirming injection. The request was saved and exploited with sqlmap to dump the
+  <code>sqli_one</code> table:</p>
+  <pre>http://nahamstore.thm/product?id=1'     &rarr; "You have an error in your SQL syntax ... near '' LIMIT 1'"
+
+sqlmap -r mohamed.txt --batch --level 5 --risk 3 --random-agent \
+       --dbms MySQL -D nahamstore -T sqli_one --dump</pre>
+  <figure><img src="img/sqli_error.png"><figcaption>Figure 6.1 &mdash; A single quote on <code>id</code> leaks a MySQL syntax error.</figcaption></figure>
+  <figure><img src="img/sqli_request_file.png"><figcaption>Figure 6.2 &mdash; The product <code>id</code> request saved to a raw request file (<code>mohamed.txt</code>) for sqlmap.</figcaption></figure>
+  <figure><img src="img/sqli_dump1.png"><figcaption>Figure 6.3 &mdash; sqlmap confirms multiple injection techniques (boolean, error, UNION, stacked, time-based) on <code>id</code> and begins dumping the <code>sqli_one</code> table.</figcaption></figure>
+  <figure><img src="img/sqli_dump1_table.png"><figcaption>Figure 6.4 &mdash; The completed dump of the <code>sqli_one</code> table, revealing its <code>flag</code> column.</figcaption></figure>
+  <figure><img src="img/sqli_flag1_correct.png"><figcaption>Figure 6.5 &mdash; Flag 1 is accepted as correct on TryHackMe. <strong>(Flag 1: {d890234e20be48ff96a2f9caab0de55c})</strong></figcaption></figure>
+
+  <h4>(b) Blind SQLi &mdash; returns <code>order_number</code> parameter (<code>sqli_two</code>)</h4>
+  <p>The returns form (<code>POST /returns</code>, multipart) submits an <code>order_number</code>
+  field. Unlike the product page it returns no data, so this is a <strong>blind</strong> injection
+  &mdash; sqlmap confirmed boolean-, stacked- and time-based blind techniques and extracted the flag
+  from the <code>sqli_two</code> table character by character:</p>
+  <pre>sqlmap -r mohamed.txt --batch --level 5 --risk 3 --random-agent \
+       --dbms MySQL -p order_number -D nahamstore -T sqli_two --dump</pre>
+  <figure><img src="img/sqli_returns.png"><figcaption>Figure 6.6 &mdash; The returns form whose <code>order_number</code> field is blind-injectable.</figcaption></figure>
+  <figure><img src="img/sqli_types.png"><figcaption>Figure 6.7 &mdash; The <code>/returns</code> request saved to a raw request file (<code>mohamed.txt</code>) for sqlmap.</figcaption></figure>
+  <figure><img src="img/sqli_blind_confirm.png"><figcaption>Figure 6.8 &mdash; sqlmap confirms the <code>order_number</code> field is boolean-based blind injectable.</figcaption></figure>
+  <figure><img src="img/sqli_dump2.png"><figcaption>Figure 6.9 &mdash; sqlmap extracts the <code>sqli_two</code> flag via time-based blind injection.</figcaption></figure>
+  <figure><img src="img/sqli_flag2_correct.png"><figcaption>Figure 6.10 &mdash; Flag 2 accepted. <strong>(Flag 2: {212ec3b036925a38b7167cf9f0243015})</strong></figcaption></figure>
+
+  <h3>6.3 Results</h3>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Flag 1 (in-band, <code>sqli_one</code>)</td><td>{d890234e20be48ff96a2f9caab0de55c}</td></tr>
+    <tr><td>Flag 2 (blind, <code>sqli_two</code>)</td><td>{212ec3b036925a38b7167cf9f0243015}</td></tr>
+  </table>
+
+  <h3>6.4 Security Impact</h3>
+  <p>SQL Injection is among the most critical web vulnerabilities. It allowed full read access to
+  the application database &mdash; in a real system this would expose customer records, password
+  hashes and payment data. The stacked-query support sqlmap detected means an attacker could also
+  modify or delete data, and in many configurations escalate to reading local files or achieving
+  remote code execution, leading to complete compromise of the application and its server.</p>
+
+  <h3>6.5 Recommended Mitigation</h3>
+  <ul>
+    <li><strong>Use parameterised queries / prepared statements</strong> everywhere &mdash; never
+    build SQL by string concatenation with user input.</li>
+    <li><strong>Apply least-privilege database accounts</strong> so the web user cannot read
+    unrelated tables, stack queries, or touch the file system.</li>
+    <li><strong>Validate and type-cast input</strong> (e.g. force <code>id</code> to an integer).</li>
+    <li><strong>Disable verbose SQL errors</strong> in production to avoid leaking query structure.</li>
+    <li>Add a Web Application Firewall as defence-in-depth, not as the primary control.</li>
+  </ul>
+</div>
+
+<!-- ============ 7. EXTRA LFI ============ -->
+<div class="section">
+  <h2>7. Extra Finding &mdash; Task 8: Local File Inclusion (LFI)</h2>
+  <p><em>Outside the required scope, documented as extra work.</em></p>
+
+  <h3>7.1 Vulnerability Description</h3>
+  <p>Local File Inclusion lets an attacker read arbitrary files from the server's file system by
+  manipulating a file-path parameter. The product image endpoint
+  (<code>/product/picture/?file=</code>) takes a filename and does not restrict path traversal.</p>
+
+  <h3>7.2 Steps &amp; Screenshots</h3>
+  <p>The product page's image is served from <code>/product/picture/?file=&lt;filename&gt;</code>.
+  Right-clicking the image and copying its link reveals this endpoint and parameter:</p>
+  <figure><img src="img/lfi_find_param.png"><figcaption>Figure 7.1 &mdash; Right-clicking the product image reveals the <code>/product/picture/?file=</code> endpoint.</figcaption></figure>
+  <p>Requesting the file normally returns the legitimate image, confirming the baseline behaviour
+  of the parameter before any traversal is attempted:</p>
+  <pre>GET /product/picture/?file=cbf45788a7c3ff5c2fab3cbe740595d4.jpg   &rarr; 200 OK, image/jpeg</pre>
+  <figure><img src="img/lfi_baseline.png"><figcaption>Figure 7.2 &mdash; Baseline: the <code>file</code> parameter normally serves the product's own image.</figcaption></figure>
+  <p>Supplying a traversal sequence to the same <code>file</code> parameter instead reads the
+  target file placed at <code>/lfi/flag.txt</code>:</p>
+  <pre>GET /product/picture/?file=../../../../../../../../../lfi/flag.txt</pre>
+  <figure><img src="img/lfi_exploit.png"><figcaption>Figure 7.3 &mdash; Path traversal via the <code>file</code> parameter reads <code>/lfi/flag.txt</code>.</figcaption></figure>
+  <figure><img src="img/lfi_correct.png"><figcaption>Figure 7.4 &mdash; The LFI flag is accepted. <strong>(Flag: {7ef60e74b711f4c3a1fdf5a131ebf863})</strong></figcaption></figure>
+
+  <h3>7.3 Impact &amp; Mitigation</h3>
+  <p>LFI can disclose source code, configuration files and credentials, and may escalate to remote
+  code execution. Mitigation: never pass user input directly to file-system calls; use an allow-list
+  of permitted files or opaque IDs mapped server-side, canonicalise paths and reject
+  <code>../</code> sequences, and run the service with least privilege.</p>
+</div>
+
+<!-- ============ 8. CONCLUSION ============ -->
+<div class="section">
+  <h2>8. Conclusion</h2>
+  <p>This assessment of the NahamStore application successfully identified and exploited every
+  vulnerability in the project scope, plus one additional finding. The table below summarises the
+  results:</p>
+  <table>
+    <tr><th>Task</th><th>Vulnerability</th><th>Result</th></tr>
+    <tr><td>3</td><td>Recon</td><td>5 subdomains mapped; exposed customer API leaking PII (SSN 521-61-6392)</td></tr>
+    <tr><td>4</td><td>XSS</td><td>8 injection points across 5 contexts (reflected, stored, JS, attribute)</td></tr>
+    <tr><td>7</td><td>IDOR</td><td>Address disclosure (160 Broadway) and order disclosure (order #3)</td></tr>
+    <tr><td>12</td><td>SQL Injection</td><td>In-band and blind injection; both database flags recovered</td></tr>
+    <tr><td>8</td><td>LFI <span class="tag">extra</span></td><td>Arbitrary file read via path traversal</td></tr>
+  </table>
+  <p>The recurring root cause across these findings is a consistent failure to treat user input as
+  untrusted: parameters are reflected without encoding, object references are used without
+  authorisation checks, and input reaches SQL queries and file-system calls unsanitised. The
+  presence of a forgotten development subdomain also shows how weak asset management widens the
+  attack surface.</p>
+  <p>Addressing these issues requires defence in depth: context-aware output encoding, strict
+  server-side authorisation, parameterised queries, least-privilege accounts, and an accurate
+  inventory of all exposed assets. Beyond the specific flags, this project reinforced a practical
+  methodology &mdash; reconnaissance, mapping the attack surface, and testing each vulnerability class
+  systematically &mdash; and demonstrated how individual weaknesses chain together into a serious
+  overall compromise.</p>
+  <figure><img src="img/room_progress_final.png"><figcaption>Figure 8.1 &mdash; Final TryHackMe room progress, confirming all in-scope tasks (1, 2, 3, 4, 7, 12) and the extra Task 8 completed.</figcaption></figure>
+</div>
+
+</body>
+</html>
