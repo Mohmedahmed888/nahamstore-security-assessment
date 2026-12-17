@@ -139,3 +139,9 @@ All testing was performed exclusively against the authorised TryHackMe lab envir
 (NahamStore room). No systems outside the provided scope were touched. This repository is for
 academic/educational purposes only, as part of a Software Security course project at the
 Egyptian Chinese University.
+
+
+---
+
+<p align="center"><sub>Made as part of the Software Security course project — ECU.</sub>sub></p>p>
+</sub>
